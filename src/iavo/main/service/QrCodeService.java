@@ -18,7 +18,6 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.EnumMap;
 import java.util.Map;
-import java.util.UUID;
 import javax.imageio.ImageIO;
 
 /** Genere un QR code local contenant une URL publique du patient. */
@@ -27,16 +26,15 @@ public class QrCodeService {
     private final Path directory;
 
     public QrCodeService() {
-        String defaultDirectory = System.getProperty("user.home") + File.separator
-                + "medical-data" + File.separator + "qrcodes";
+     String defaultDirectory = "C:/medical-data/qrcodes";
         directory = Paths.get(System.getProperty("medical.qr.dir", defaultDirectory));
     }
 
     public synchronized Path getOrCreate(String patientId) throws Exception {
-        String canonicalId = UUID.fromString(patientId).toString();
-        if (!canonicalId.equals(patientId)) {
+        if (patientId == null || !patientId.matches("(?:[0-9]{1,36}|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})")) {
             throw new IllegalArgumentException("Identifiant patient invalide.");
         }
+        String canonicalId = patientId;
         Files.createDirectories(directory);
         String url = PublicUrl.patient(canonicalId);
         byte[] digest = MessageDigest.getInstance("SHA-256").digest(url.getBytes(StandardCharsets.UTF_8));
